@@ -6,6 +6,14 @@ const ELEMENT_CARD_SCENE := preload("res://scenes/ElementCard.tscn")
 
 @onready var container: Node = $StarterElementsContainer
 
+#Энциклопедия (спаси и сохрани ТТ)
+@onready var encyclopedia_panel: Control = $EncyclopediaPanel
+@onready var enc_title_label: Label = $EncyclopediaPanel/MarginContainer/VBoxContainer/TitleLabel
+@onready var enc_formula_label: Label = $EncyclopediaPanel/MarginContainer/VBoxContainer/FormulaLabel
+@onready var enc_desc_label: Label = $EncyclopediaPanel/MarginContainer/VBoxContainer/DescLabel
+@onready var enc_close_button: Button = $EncyclopediaPanel/MarginContainer/VBoxContainer/CloseButton 
+@onready var enc_known_list: Container = $EncyclopediaPanel/MarginContainer/VBoxContainer/ScrollContainer/KnownListContainer
+
 #Создаем необходимые библиотеки и массивы
 var elements: Dictionary = {}
 var recipes: Array = []
@@ -15,6 +23,10 @@ var unlocked_ids: Array[String] = []
 
 #Функция запускаемая при старте (функция проверки загрузки БД ниже -> 17)
 func _ready() -> void:
+	#Прячем энциклопедию
+	encyclopedia_panel.hide()
+	enc_close_button.pressed.connect(_close_encyclopedia)
+	
 	var loaded := load_elements_data(ELEMENTS_PATH)
 	if not loaded:
 		return
@@ -69,15 +81,8 @@ func render_starter_elements() -> void:
 		if is_starter:
 			#Обрисовка карточки
 
-			var card := ELEMENT_CARD_SCENE.instantiate()
-			var el_name: String = str(info.get("name", element_id))
-			var formula: String = str(info.get("formula", ""))
-			var desc: String = str(info.get("desc", ""))
-			
-			container.add_child(card)
-			card.setup(element_id, el_name, formula, desc)
-			card.card_clicked.connect(_on_card_clicked)
-			cards_by_id[element_id] = card
+			unlocked_ids.append(element_id)
+			_add_element_card(element_id)
 
 #Обработчик нажатия
 func _on_card_clicked(element_id: String) -> void:
@@ -139,7 +144,11 @@ func _add_element_card(element_id: String) -> void:
 	container.add_child(card)
 	card.setup(element_id, el_name, formula, desc)
 	card.card_clicked.connect(_on_card_clicked)
+	card.card_info_requested.connect(_on_card_info_requested)
 	cards_by_id[element_id] = card
+	
+	if encyclopedia_panel.visible:
+		_refresh_encyclopedia_list(element_id)
 	
 #Убираем выделение
 func _clear_selection() -> void:
@@ -147,6 +156,52 @@ func _clear_selection() -> void:
 		if cards_by_id.has(id):
 			cards_by_id[id].is_selected = false
 	selected_ids.clear()
+	
+#Энциклопедия..........
+func _on_card_info_requested(element_id: String) -> void:
+	if not elements.has(element_id):
+		return
+
+	if encyclopedia_panel.visible and enc_title_label.text == str(elements[element_id].get("name", element_id)):
+		_close_encyclopedia()
+		return
+
+	_refresh_encyclopedia_list(element_id)
+	_show_element_details(element_id)
+	encyclopedia_panel.show()
+
+#Список известных элементов
+func _refresh_encyclopedia_list(selected_element_id: String = "") -> void:
+	for child in enc_known_list.get_children():
+		child.queue_free()
+
+	for id in unlocked_ids:
+		if not elements.has(id):
+			continue
+		var info: Dictionary = elements[id]
+		var el_name: String = str(info.get("name", id))
+		var formula: String = str(info.get("formula", ""))
+
+		var btn := Button.new()
+		btn.text = "%s (%s)" % [el_name, formula] if formula != "" else el_name
+		btn.pressed.connect(_show_element_details.bind(id))
+		enc_known_list.add_child(btn)
+
+	if selected_element_id == "" and not unlocked_ids.is_empty():
+		_show_element_details(unlocked_ids[0])
+		
+#Детали элементов списка в энциклопедии
+func _show_element_details(element_id: String) -> void:
+	if not elements.has(element_id):
+		return
+	var info: Dictionary = elements[element_id]
+	enc_title_label.text = str(info.get("name", element_id))
+	enc_formula_label.text = str(info.get("formula", ""))
+	enc_desc_label.text = str(info.get("desc", "Описание пока отсутствует."))
+	
+#Закрытие энциклопедии
+func _close_encyclopedia() -> void:
+	encyclopedia_panel.hide()
 '''
 func _on_starter_element_pressed(element_id: String) -> void:
 	print("Выбран стартовый элемент: ", element_id)
