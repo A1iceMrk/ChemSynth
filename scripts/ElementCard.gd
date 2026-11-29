@@ -2,6 +2,7 @@ extends PanelContainer
 
 #При нажатии - ответ от родительского файла
 signal card_clicked(element_id: String)
+signal card_info_requested(element_id: String)
 
 #Сыллка на наименование
 @onready var title_label: Label = $VBoxContainer/TitleLabel
@@ -22,11 +23,15 @@ func setup(p_element_id: String, el_name: String, formula: String = "", desc: St
 	tooltip_text = desc
 	_update_visual_state()
 
-#ТОЧНО НАЖАТА ЛЕВАЯ КНОПКА МЫШИ?????
+#ТОЧНО НАЖАТА ЛЕВАЯ/ПРАВАЯ КНОПКА МЫШИ?????
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		card_clicked.emit(element_id)
-		accept_event()
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			card_clicked.emit(element_id)
+			accept_event()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			card_info_requested.emit(element_id)
+			accept_event()
 
 #Обновление карточки с цветом
 func _update_visual_state() -> void:
