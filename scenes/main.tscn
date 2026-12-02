@@ -22,6 +22,7 @@ grow_vertical = 2
 [node name="LeftArea" type="ScrollContainer" parent="MainLayout" unique_id=318640253]
 layout_mode = 2
 size_flags_horizontal = 3
+horizontal_scroll_mode = 0
 
 [node name="StarterElementsContainer" type="GridContainer" parent="MainLayout/LeftArea" unique_id=1722470361]
 layout_mode = 2
@@ -57,7 +58,9 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="CloseButton" type="Button" parent="MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer" unique_id=1700624058]
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
+text = "Закрыть"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer" unique_id=1797707579]
 custom_minimum_size = Vector2(0, 140)

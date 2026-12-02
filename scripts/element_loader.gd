@@ -23,6 +23,7 @@ var unlocked_ids: Array[String] = []
 
 #Функция запускаемая при старте (функция проверки загрузки БД ниже -> 17)
 func _ready() -> void:
+	set_process_input(true)
 	#Прячем энциклопедию
 	encyclopedia_panel.hide()
 	enc_close_button.pressed.connect(_close_encyclopedia)
@@ -206,3 +207,11 @@ func _close_encyclopedia() -> void:
 func _on_starter_element_pressed(element_id: String) -> void:
 	print("Выбран стартовый элемент: ", element_id)
 '''
+
+#Менюшка
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if encyclopedia_panel.visible:
+			encyclopedia_panel.visible = false
+		else:
+			get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

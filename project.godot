@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ChemSynth"
-run/main_scene="uid://dhijs01cxrsk"
+run/main_scene="uid://bu3fi0y7rj5sb"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
