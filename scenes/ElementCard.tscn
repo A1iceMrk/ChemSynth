@@ -14,6 +14,7 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="VBoxContainer" unique_id=1511296675]
 layout_mode = 2
+autowrap_mode = 3
 
 [node name="FormulaLabel" type="Label" parent="VBoxContainer" unique_id=334108501]
 layout_mode = 2

@@ -4,15 +4,15 @@ extends Control
 const ELEMENTS_PATH := "res://data/elements.json"
 const ELEMENT_CARD_SCENE := preload("res://scenes/ElementCard.tscn")
 
-@onready var container: Node = $StarterElementsContainer
+@onready var container: Node = $MainLayout/LeftArea/StarterElementsContainer
 
 #Энциклопедия (спаси и сохрани ТТ)
-@onready var encyclopedia_panel: Control = $EncyclopediaPanel
-@onready var enc_title_label: Label = $EncyclopediaPanel/MarginContainer/VBoxContainer/TitleLabel
-@onready var enc_formula_label: Label = $EncyclopediaPanel/MarginContainer/VBoxContainer/FormulaLabel
-@onready var enc_desc_label: Label = $EncyclopediaPanel/MarginContainer/VBoxContainer/DescLabel
-@onready var enc_close_button: Button = $EncyclopediaPanel/MarginContainer/VBoxContainer/CloseButton 
-@onready var enc_known_list: Container = $EncyclopediaPanel/MarginContainer/VBoxContainer/ScrollContainer/KnownListContainer
+@onready var encyclopedia_panel: Control = $MainLayout/EncyclopediaPanel
+@onready var enc_title_label: Label = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/TitleLabel
+@onready var enc_formula_label: Label = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/FormulaLabel
+@onready var enc_desc_label: Label = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/DescLabel
+@onready var enc_close_button: Button = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/CloseButton 
+@onready var enc_known_list: Container = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/ScrollContainer/KnownListContainer
 
 #Создаем необходимые библиотеки и массивы
 var elements: Dictionary = {}
@@ -23,6 +23,7 @@ var unlocked_ids: Array[String] = []
 
 #Функция запускаемая при старте (функция проверки загрузки БД ниже -> 17)
 func _ready() -> void:
+	set_process_input(true)
 	#Прячем энциклопедию
 	encyclopedia_panel.hide()
 	enc_close_button.pressed.connect(_close_encyclopedia)
@@ -206,3 +207,11 @@ func _close_encyclopedia() -> void:
 func _on_starter_element_pressed(element_id: String) -> void:
 	print("Выбран стартовый элемент: ", element_id)
 '''
+
+#Менюшка
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if encyclopedia_panel.visible:
+			encyclopedia_panel.visible = false
+		else:
+			get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

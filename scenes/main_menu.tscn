@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://bu3fi0y7rj5sb"]
+
+[ext_resource type="Script" uid="uid://d1addsdnghmwm" path="res://scripts/main_menu.gd" id="1_l6cm7"]
+
+[node name="MainMenu" type="Control" unique_id=1081869580]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_l6cm7")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=359288974]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=312351023]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=146097595]
+layout_mode = 2
+text = "ChemSynth"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1578376374]
+custom_minimum_size = Vector2(220, 40)
+layout_mode = 2
+text = "Играть"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1297983829]
+custom_minimum_size = Vector2(220, 40)
+layout_mode = 2
+text = "Выйти"
