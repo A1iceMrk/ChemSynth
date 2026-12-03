@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bclxniaa32d8x"]
+
+[ext_resource type="Script" uid="uid://bretln0q6oocv" path="res://scripts/music_manager.gd" id="1_hetdf"]
+[ext_resource type="AudioStream" uid="uid://cwmrreec1c72r" path="res://music/Measured_Solutions.ogg" id="2_jd6i5"]
+
+[node name="Node" type="Node" unique_id=456598943]
+script = ExtResource("1_hetdf")
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="." unique_id=1909681515]
+
+[node name="BgmPlayer" type="AudioStreamPlayer" parent="." unique_id=801921579]
+stream = ExtResource("2_jd6i5")
+parameters/looping = true

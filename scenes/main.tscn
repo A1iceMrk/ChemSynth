@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://dhijs01cxrsk"]
 
 [ext_resource type="Script" uid="uid://c1guucn628cye" path="res://scripts/element_loader.gd" id="1_o5qli"]
+[ext_resource type="AudioStream" uid="uid://ph0j3e2roh0s" path="res://music/water-bubbling-water-bubbling new.ogg" id="2_sugp2"]
+[ext_resource type="AudioStream" uid="uid://d2wypg3wjbssa" path="res://music/recording-noise-crackling-interference-hiss new.ogg" id="3_jyhfs"]
+[ext_resource type="AudioStream" uid="uid://dqtcdeovyk5cg" path="res://music/off-button-on-table-lamp.ogg" id="4_jyhfs"]
 
 [node name="Main" type="Control" unique_id=1539053537]
 layout_mode = 3
@@ -10,6 +13,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_o5qli")
+synth_sounds = Array[AudioStream]([ExtResource("2_sugp2"), ExtResource("3_jyhfs")])
+ui_click_sfx = ExtResource("4_jyhfs")
 
 [node name="MainLayout" type="HBoxContainer" parent="." unique_id=141279068]
 layout_mode = 1

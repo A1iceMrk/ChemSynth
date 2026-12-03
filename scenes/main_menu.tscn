@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bu3fi0y7rj5sb"]
 
 [ext_resource type="Script" uid="uid://d1addsdnghmwm" path="res://scripts/main_menu.gd" id="1_l6cm7"]
+[ext_resource type="AudioStream" uid="uid://dqtcdeovyk5cg" path="res://music/off-button-on-table-lamp.ogg" id="2_ekxnf"]
 
 [node name="MainMenu" type="Control" unique_id=1081869580]
 layout_mode = 3
@@ -10,6 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_l6cm7")
+button_click_sfx = ExtResource("2_ekxnf")
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=359288974]
 layout_mode = 1

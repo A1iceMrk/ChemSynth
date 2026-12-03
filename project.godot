@@ -14,6 +14,10 @@ config/name="ChemSynth"
 run/main_scene="uid://bu3fi0y7rj5sb"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+MusicManager="*uid://bclxniaa32d8x"
+
 [display]
 
 window/stretch/mode="canvas_items"

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://d2wypg3wjbssa"
+path="res://.godot/imported/recording-noise-crackling-interference-hiss new.ogg-6b284e40a38f38fd01b9106ac364a4df.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/recording-noise-crackling-interference-hiss new.ogg"
+dest_files=["res://.godot/imported/recording-noise-crackling-interference-hiss new.ogg-6b284e40a38f38fd01b9106ac364a4df.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

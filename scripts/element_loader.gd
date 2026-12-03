@@ -14,6 +14,9 @@ const ELEMENT_CARD_SCENE := preload("res://scenes/ElementCard.tscn")
 @onready var enc_close_button: Button = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/CloseButton 
 @onready var enc_known_list: Container = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/ScrollContainer/KnownListContainer
 
+@export var synth_sounds: Array[AudioStream] = []
+@export var ui_click_sfx: AudioStream
+
 #Создаем необходимые библиотеки и массивы
 var elements: Dictionary = {}
 var recipes: Array = []
@@ -21,8 +24,10 @@ var selected_ids: Array[String] = []
 var cards_by_id: Dictionary = {}
 var unlocked_ids: Array[String] = []
 
+
 #Функция запускаемая при старте (функция проверки загрузки БД ниже -> 17)
 func _ready() -> void:
+	randomize()
 	set_process_input(true)
 	#Прячем энциклопедию
 	encyclopedia_panel.hide()
@@ -91,6 +96,7 @@ func _on_card_clicked(element_id: String) -> void:
 		return
 	
 	var card = cards_by_id[element_id]
+	MusicManager.play_sfx(ui_click_sfx)
 	
 	#Второй раз нажали на элемент - сняли с него выбор
 	if element_id in selected_ids:
@@ -108,6 +114,7 @@ func _on_card_clicked(element_id: String) -> void:
 		var result_id := find_recipe_result(selected_ids[0], selected_ids[1])
 		if result_id != "":
 			print("Успешный синтез! ", selected_ids[0], " + ", selected_ids[1], " -> ", result_id)
+			play_random_synth_sound()
 			if result_id not in unlocked_ids:
 				unlocked_ids.append(result_id)
 			_add_element_card(result_id)
@@ -202,11 +209,20 @@ func _show_element_details(element_id: String) -> void:
 	
 #Закрытие энциклопедии
 func _close_encyclopedia() -> void:
+	MusicManager.play_sfx(ui_click_sfx)
 	encyclopedia_panel.hide()
-'''
-func _on_starter_element_pressed(element_id: String) -> void:
-	print("Выбран стартовый элемент: ", element_id)
-'''
+
+
+func play_random_synth_sound() -> void:
+	# Если в Инспекторе не закинули ни одного звука — ничего не делаем
+	if synth_sounds.is_empty():
+		return
+
+	var idx := randi() % synth_sounds.size()
+	var selected_sound: AudioStream = synth_sounds[idx]
+
+	# Запускаем выбранный звук («буль буль» или «пш пш»)
+	MusicManager.play_sfx(selected_sound)
 
 #Менюшка
 func _input(event: InputEvent) -> void:
