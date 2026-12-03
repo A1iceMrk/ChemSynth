@@ -32,6 +32,12 @@ func _gui_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			card_info_requested.emit(element_id)
 			accept_event()
+			
+func set_selected(selected: bool) -> void:
+	if selected:
+		modulate = Color(1.0, 0.85, 0.42, 1.0)
+	else:
+		modulate = Color(1.0, 1.0, 1.0, 1.0)
 
 #Обновление карточки с цветом
 func _update_visual_state() -> void:

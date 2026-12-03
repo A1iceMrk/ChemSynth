@@ -16,6 +16,16 @@ script = ExtResource("1_o5qli")
 synth_sounds = Array[AudioStream]([ExtResource("2_sugp2"), ExtResource("3_jyhfs")])
 ui_click_sfx = ExtResource("4_jyhfs")
 
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1522197853]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08627451, 0.105882354, 0.14117648, 1)
+
 [node name="MainLayout" type="HBoxContainer" parent="." unique_id=141279068]
 layout_mode = 1
 anchors_preset = 15
@@ -42,6 +52,11 @@ custom_minimum_size = Vector2(320, 220)
 layout_mode = 2
 size_flags_horizontal = 10
 
+[node name="ColorRect" type="ColorRect" parent="MainLayout/EncyclopediaPanel" unique_id=139414438]
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.40784314, 0.46666667, 0.58431375, 1)
+
 [node name="MarginContainer" type="MarginContainer" parent="MainLayout/EncyclopediaPanel" unique_id=538250486]
 layout_mode = 2
 
@@ -50,14 +65,17 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer" unique_id=1575179128]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.08627451, 0.105882354, 0.14117648, 1)
 horizontal_alignment = 1
 
 [node name="FormulaLabel" type="Label" parent="MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer" unique_id=1186178240]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.08627451, 0.105882354, 0.14117648, 1)
 horizontal_alignment = 1
 
 [node name="DescLabel" type="Label" parent="MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer" unique_id=836918604]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.08627451, 0.105882354, 0.14117648, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -65,6 +83,7 @@ autowrap_mode = 3
 [node name="CloseButton" type="Button" parent="MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer" unique_id=1700624058]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.08627451, 0.105882354, 0.14117648, 1)
 text = "Закрыть"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer" unique_id=1797707579]

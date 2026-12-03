@@ -79,6 +79,13 @@ func render_starter_elements() -> void:
 	selected_ids.clear()
 	unlocked_ids.clear()
 	
+	#Загружаем ранее открытые элементы из JSON
+	var saved_ids := SaveData.load_progress()
+	for saved_id in saved_ids:
+		if elements.has(saved_id) and saved_id not in unlocked_ids:
+			unlocked_ids.append(saved_id)
+			_add_element_card(saved_id)
+	
 	#Перебор элементов
 	for element_id in elements.keys():
 		var info: Dictionary = elements[element_id]
@@ -117,6 +124,7 @@ func _on_card_clicked(element_id: String) -> void:
 			play_random_synth_sound()
 			if result_id not in unlocked_ids:
 				unlocked_ids.append(result_id)
+				SaveData.save_progress(unlocked_ids)
 			_add_element_card(result_id)
 		else:
 			print("Рецепт не найден для пары: ", selected_ids[0], " + ", selected_ids[1])
