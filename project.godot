@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 MusicManager="*uid://bclxniaa32d8x"
 SaveData="*uid://wfrqhet781ec"
+ServerRunner="*uid://csjt3mgk8h3p8"
 
 [display]
 

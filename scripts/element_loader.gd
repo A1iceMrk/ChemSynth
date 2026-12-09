@@ -1,7 +1,7 @@
 extends Control
 
 #Подгружаем сцены/файлы для дальнейшего использования
-const ELEMENTS_PATH := "res://data/elements.json"
+const API_BASE := "http://127.0.0.1:8765"
 const ELEMENT_CARD_SCENE := preload("res://scenes/ElementCard.tscn")
 
 @onready var container: Node = $MainLayout/LeftArea/StarterElementsContainer
@@ -33,43 +33,56 @@ func _ready() -> void:
 	encyclopedia_panel.hide()
 	enc_close_button.pressed.connect(_close_encyclopedia)
 	
-	var loaded := load_elements_data(ELEMENTS_PATH)
+	var loaded := await load_elements_data()
 	if not loaded:
 		return
-	render_starter_elements()
+	await render_starter_elements()
 
+func _http_get_json(path: String):
+	var req := HTTPRequest.new()
+	add_child(req)
+
+	var err := req.request(API_BASE + path)
+	if err != OK:
+		push_error("Не удалось отправить запрос на %s (код %d)" % [path, err])
+		req.queue_free()
+		return null
+
+	var response = await req.request_completed
+	req.queue_free()
+
+	var result_code: int = response[0]
+	var status_code: int = response[1]
+	var raw_body: PackedByteArray = response[3]
+
+	if result_code != HTTPRequest.RESULT_SUCCESS or status_code != 200:
+		push_error("Ошибка ответа от %s (result=%d, status=%d)" % [path, result_code, status_code])
+		return null
+
+	return JSON.parse_string(raw_body.get_string_from_utf8())
+	
 #Функция проверки загрузки БД
-func load_elements_data(path: String) -> bool:
+func load_elements_data() -> bool:
 	#Поиск файла
-	if not FileAccess.file_exists(path):
-		push_error("Файл не найден: "+path)
+	var raw_elements = await _http_get_json("/elements")
+	if typeof(raw_elements) != TYPE_ARRAY:
+		push_error("Некорректный ответ /elements от сервера БД")
 		return false
 	
-	#Открываем файл и проверяем пустой ли он
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_error("Не удалось открыть файл: "+path)
+	var raw_recipes = await _http_get_json("/recipes")
+	if typeof(raw_recipes) != TYPE_ARRAY:
+		push_error("Некорректный ответ /recipes от сервера БД")
 		return false
-	
-	var raw_text := file.get_as_text()
-	file.close()	
-	
-	#Преобразуем БД для движка и проверяем что все хорошо
-	var json := JSON.new()
-	var parse_result := json.parse(raw_text)
-	if parse_result != OK:
-		push_error("Ошибка парсинга JSON в строке %d: %s" % [json.get_error_line(), json.get_error_message()])
-		return false
-	
-	#Проверка наличия {} в начале JSON (проверка что это объект)
-	if typeof(json.data) != TYPE_DICTIONARY:
-		push_error("Корень JSON должен быть объектов (Dictionary)")
-		return false
-	
-	#Достаем все значения после проверок
-	elements = json.data.get("elements", {})
-	recipes = json.data.get("recipes", [])
+
+	elements.clear()
+	for item in raw_elements:
+		if typeof(item) == TYPE_DICTIONARY and item.has("id"):
+			var el_id := str(item["id"])
+			elements[el_id] = item
+
+	recipes = raw_recipes
 	return true
+	
 #Карты
 func render_starter_elements() -> void:
 	#Смотрим есть ли уже старые карточки (для появления новых сложных элементов)
@@ -80,7 +93,7 @@ func render_starter_elements() -> void:
 	unlocked_ids.clear()
 	
 	#Загружаем ранее открытые элементы из JSON
-	var saved_ids := SaveData.load_progress()
+	var saved_ids: Array[String] = await SaveData.load_progress()
 	for saved_id in saved_ids:
 		if elements.has(saved_id) and saved_id not in unlocked_ids:
 			unlocked_ids.append(saved_id)
@@ -93,8 +106,8 @@ func render_starter_elements() -> void:
 		
 		if is_starter:
 			#Обрисовка карточки
-
-			unlocked_ids.append(element_id)
+			if element_id not in unlocked_ids:
+				unlocked_ids.append(element_id)
 			_add_element_card(element_id)
 
 #Обработчик нажатия
@@ -124,7 +137,7 @@ func _on_card_clicked(element_id: String) -> void:
 			play_random_synth_sound()
 			if result_id not in unlocked_ids:
 				unlocked_ids.append(result_id)
-				SaveData.save_progress(unlocked_ids)
+				await SaveData.save_progress(unlocked_ids)
 			_add_element_card(result_id)
 		else:
 			print("Рецепт не найден для пары: ", selected_ids[0], " + ", selected_ids[1])
@@ -135,9 +148,9 @@ func find_recipe_result(first_id: String, second_id: String) -> String:
 	for recipe in recipes:
 		if typeof(recipe) != TYPE_DICTIONARY:
 			continue
-		var a := str(recipe.get('first', ""))
-		var b := str(recipe.get("second", ""))
-		var output := str(recipe.get("result", ""))
+		var a := str(recipe.get("first_id", recipe.get("first", "")))
+		var b := str(recipe.get("second_id", recipe.get("second", "")))
+		var output := str(recipe.get("result_id", recipe.get("result", "")))
 		if a != "" and b != "" and output != "":
 			if (a == first_id and b == second_id) or (a == second_id and b == first_id):
 				return output
@@ -155,7 +168,7 @@ func _add_element_card(element_id: String) -> void:
 	var card := ELEMENT_CARD_SCENE.instantiate()
 	var el_name: String = str(info.get("name", element_id))
 	var formula: String = str(info.get("formula", ""))
-	var desc: String = str(info.get("desc", ""))
+	var desc: String = str(info.get("description", info.get("desc", "")))
 
 	container.add_child(card)
 	card.setup(element_id, el_name, formula, desc)
@@ -213,7 +226,7 @@ func _show_element_details(element_id: String) -> void:
 	var info: Dictionary = elements[element_id]
 	enc_title_label.text = str(info.get("name", element_id))
 	enc_formula_label.text = str(info.get("formula", ""))
-	enc_desc_label.text = str(info.get("desc", "Описание пока отсутствует."))
+	enc_desc_label.text = str(info.get("description", info.get("desc", "Описание пока отсутствует.")))
 	
 #Закрытие энциклопедии
 func _close_encyclopedia() -> void:
