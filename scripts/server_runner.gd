@@ -1,12 +1,13 @@
 extends Node
-
+#---
+#Настройки запуска, сервер
 const PYTHON_EXE := "C:/Users/Alice/AppData/Local/Python/pythoncore-3.15-64/python.exe"
 const API_HOST := "127.0.0.1"
 const API_PORT := 8765
 
 var _server_pid: int = -1
-
-
+#---
+#Старт сервера
 func _ready() -> void:
 	# Не даём игре закрыться мгновенно без отработки выхода
 	get_tree().set_auto_accept_quit(false)
@@ -31,8 +32,8 @@ func _ready() -> void:
 
 	print("Запущен db_api.py, PID: ", _server_pid)
 	await _wait_until_ready()
-
-
+#---
+#Проверка жизнеспособности сервера
 func _is_server_alive() -> bool:
 	var req := HTTPRequest.new()
 	req.timeout = 0.5
@@ -49,16 +50,16 @@ func _is_server_alive() -> bool:
 	var result_code: int = response[0]
 	var status_code: int = response[1]
 	return result_code == HTTPRequest.RESULT_SUCCESS and status_code >= 200 and status_code < 500
-
-
+#---
+#Ожидание Python-сервера
 func _wait_until_ready(max_attempts: int = 20) -> void:
 	for _i in range(max_attempts):
 		if await _is_server_alive():
 			return
 		await get_tree().create_timer(0.15).timeout
 	push_warning("Сервер db_api пока не ответил, но процесс запущен.")
-
-
+#---
+#Остановка процесса и закрытие сервера
 func _stop_server() -> void:
 	if _server_pid > 0:
 		print("Останавливаем db_api.py, PID: ", _server_pid)
@@ -70,3 +71,4 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_stop_server()
 		get_tree().quit()
+#---

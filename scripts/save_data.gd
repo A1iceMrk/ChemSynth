@@ -1,8 +1,9 @@
 extends Node
-
+#---
+#адрес локального сервера
 const API_BASE := "http://127.0.0.1:8765"
-
-
+#---
+#Запросы к БД
 func _send_json_request(path: String, method: HTTPClient.Method, payload = null) -> Dictionary:
 	var req := HTTPRequest.new()
 	add_child(req)
@@ -18,7 +19,7 @@ func _send_json_request(path: String, method: HTTPClient.Method, payload = null)
 		req.queue_free()
 		return {"ok": false, "data": null}
 
-	var response = await req.request_completed
+	var response = await req.request_completed #асинхрон - ждем ответ от БД
 	req.queue_free()
 
 	var result_code: int = response[0]
@@ -32,16 +33,18 @@ func _send_json_request(path: String, method: HTTPClient.Method, payload = null)
 	var text := raw_body.get_string_from_utf8()
 	var parsed = JSON.parse_string(text)
 	return {"ok": true, "data": parsed}
-
-
+#---
+#Сохранение прогресса
 func save_progress(unlocked_ids: Array[String]) -> void:
+	#асинхрон - ждем все ли хорошо
 	var res := await _send_json_request("/progress", HTTPClient.METHOD_POST, unlocked_ids)
 	if res["ok"]:
 		print("Прогресс сохранён в БД: ", unlocked_ids)
-
-
+#---
+#Загрузка прогресса
 func load_progress() -> Array[String]:
 	var result: Array[String] = []
+	#асинхрон - ждем все ли хорошо
 	var res := await _send_json_request("/progress", HTTPClient.METHOD_GET)
 	if not res["ok"]:
 		return result
@@ -52,10 +55,11 @@ func load_progress() -> Array[String]:
 
 	print("Прогресс загружен из БД: ", result)
 	return result
-
-
-# Очистка прогресса в БД (отправляем пустой список)
+#---
+'''
+# Очистка прогресса в БД (отправляем пустой список) - не нужно
 func reset_progress() -> void:
 	var res := await _send_json_request("/progress", HTTPClient.METHOD_POST, [])
 	if res["ok"]:
 		print("Сохранение в БД очищено.")
+'''

@@ -1,19 +1,19 @@
 extends Control
-
-#Подгружаем сцены/файлы для дальнейшего использования
+#---
+#Подгружаем сцены/файлы для дальнейшего использования (preload - подгружаем сразу (будет использоваться постоянно))
 const API_BASE := "http://127.0.0.1:8765"
 const ELEMENT_CARD_SCENE := preload("res://scenes/ElementCard.tscn")
 
 @onready var container: Node = $MainLayout/LeftArea/StarterElementsContainer
 
-#Энциклопедия (спаси и сохрани ТТ)
 @onready var encyclopedia_panel: Control = $MainLayout/EncyclopediaPanel
 @onready var enc_title_label: Label = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/TitleLabel
 @onready var enc_formula_label: Label = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/FormulaLabel
 @onready var enc_desc_label: Label = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/DescLabel
 @onready var enc_close_button: Button = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/CloseButton 
 @onready var enc_known_list: Container = $MainLayout/EncyclopediaPanel/MarginContainer/VBoxContainer/ScrollContainer/KnownListContainer
-
+#---
+#Экспортируем звуки
 @export var synth_sounds: Array[AudioStream] = []
 @export var ui_click_sfx: AudioStream
 
@@ -23,21 +23,21 @@ var recipes: Array = []
 var selected_ids: Array[String] = []
 var cards_by_id: Dictionary = {}
 var unlocked_ids: Array[String] = []
-
-
-#Функция запускаемая при старте (функция проверки загрузки БД ниже -> 17)
+#---
+#Функция запускаемая при старте (вход)
 func _ready() -> void:
 	randomize()
-	set_process_input(true)
+	set_process_input(true) #обработка ввода
 	#Прячем энциклопедию
 	encyclopedia_panel.hide()
 	enc_close_button.pressed.connect(_close_encyclopedia)
 	
-	var loaded := await load_elements_data()
+	var loaded := await load_elements_data() #асинхрон - ждем ответа от функции (игра не останавливается)
 	if not loaded:
 		return
-	await render_starter_elements()
-
+	await render_starter_elements() #асинхрон - ждем когда загрузится
+#---
+#Сервер + БД
 func _http_get_json(path: String):
 	var req := HTTPRequest.new()
 	add_child(req)
@@ -48,7 +48,7 @@ func _http_get_json(path: String):
 		req.queue_free()
 		return null
 
-	var response = await req.request_completed
+	var response = await req.request_completed #асинхрон - ждем ответа от сервера
 	req.queue_free()
 
 	var result_code: int = response[0]
@@ -64,12 +64,12 @@ func _http_get_json(path: String):
 #Функция проверки загрузки БД
 func load_elements_data() -> bool:
 	#Поиск файла
-	var raw_elements = await _http_get_json("/elements")
+	var raw_elements = await _http_get_json("/elements") #асинхрон
 	if typeof(raw_elements) != TYPE_ARRAY:
 		push_error("Некорректный ответ /elements от сервера БД")
 		return false
 	
-	var raw_recipes = await _http_get_json("/recipes")
+	var raw_recipes = await _http_get_json("/recipes") #асинхрон
 	if typeof(raw_recipes) != TYPE_ARRAY:
 		push_error("Некорректный ответ /recipes от сервера БД")
 		return false
@@ -82,8 +82,8 @@ func load_elements_data() -> bool:
 
 	recipes = raw_recipes
 	return true
-	
-#Карты
+#---
+#Отрисовка карточек
 func render_starter_elements() -> void:
 	#Смотрим есть ли уже старые карточки (для появления новых сложных элементов)
 	for child in container.get_children():
@@ -92,25 +92,24 @@ func render_starter_elements() -> void:
 	selected_ids.clear()
 	unlocked_ids.clear()
 	
-	#Загружаем ранее открытые элементы из JSON
+	#Загружаем ранее открытые элементы (асинхрон - ждем данные)
 	var saved_ids: Array[String] = await SaveData.load_progress()
-	for saved_id in saved_ids:
-		if elements.has(saved_id) and saved_id not in unlocked_ids:
-			unlocked_ids.append(saved_id)
-			_add_element_card(saved_id)
 	
 	#Перебор элементов
 	for element_id in elements.keys():
 		var info: Dictionary = elements[element_id]
 		var is_starter: bool = bool(info.get("starter", false))
 		
-		if is_starter:
-			#Обрисовка карточки
-			if element_id not in unlocked_ids:
-				unlocked_ids.append(element_id)
+		if is_starter and element_id not in unlocked_ids:
+			unlocked_ids.append(element_id)
 			_add_element_card(element_id)
-
-#Обработчик нажатия
+			
+	for saved_id in saved_ids:
+		if elements.has(saved_id) and saved_id not in unlocked_ids:
+			unlocked_ids.append(saved_id)
+			_add_element_card(saved_id)
+#---
+#Обработчики нажатия и синтеза 
 func _on_card_clicked(element_id: String) -> void:
 	if not cards_by_id.has(element_id):
 		return
@@ -137,7 +136,7 @@ func _on_card_clicked(element_id: String) -> void:
 			play_random_synth_sound()
 			if result_id not in unlocked_ids:
 				unlocked_ids.append(result_id)
-				await SaveData.save_progress(unlocked_ids)
+				await SaveData.save_progress(unlocked_ids) #асинхрон - ждем подзагрузки нового элемента
 			_add_element_card(result_id)
 		else:
 			print("Рецепт не найден для пары: ", selected_ids[0], " + ", selected_ids[1])
@@ -155,8 +154,8 @@ func find_recipe_result(first_id: String, second_id: String) -> String:
 			if (a == first_id and b == second_id) or (a == second_id and b == first_id):
 				return output
 	return ""
-	
-#Создание новой карты
+#---
+#Создание новой карты и сброс выделения при неудачном рецепте
 func _add_element_card(element_id: String) -> void:
 	if cards_by_id.has(element_id):
 		return
@@ -185,8 +184,8 @@ func _clear_selection() -> void:
 		if cards_by_id.has(id):
 			cards_by_id[id].is_selected = false
 	selected_ids.clear()
-	
-#Энциклопедия..........
+#---
+#Энциклопедия
 func _on_card_info_requested(element_id: String) -> void:
 	if not elements.has(element_id):
 		return
@@ -232,8 +231,8 @@ func _show_element_details(element_id: String) -> void:
 func _close_encyclopedia() -> void:
 	MusicManager.play_sfx(ui_click_sfx)
 	encyclopedia_panel.hide()
-
-
+#---
+#Звук синтеза и глобальный ввод
 func play_random_synth_sound() -> void:
 	# Если в Инспекторе не закинули ни одного звука — ничего не делаем
 	if synth_sounds.is_empty():
@@ -252,3 +251,4 @@ func _input(event: InputEvent) -> void:
 			encyclopedia_panel.visible = false
 		else:
 			get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+#--
